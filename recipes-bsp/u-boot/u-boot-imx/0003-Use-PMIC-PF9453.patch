@@ -1,0 +1,217 @@
+From 1c73f0c4d12a37aee9f5e5621016c5627a514f41 Mon Sep 17 00:00:00 2001
+From: "elijah.zhou" <elijah.zhou@quectel.com>
+Date: Mon, 12 Jan 2026 14:14:56 +0800
+Subject: [PATCH 3/3] Use PMIC PF9453
+
+---
+ .../arm/dts/imx91-quectel-srg091x-u-boot.dtsi |  4 +-
+ arch/arm/dts/imx91-quectel-srg091x.dts        | 49 +++++++----------
+ board/freescale/imx91_quectel_srg091x/spl.c   | 52 ++++++++++++++++++-
+ configs/imx91_quectel_srg091x_defconfig       |  6 +--
+ 4 files changed, 76 insertions(+), 35 deletions(-)
+
+diff --git a/arch/arm/dts/imx91-quectel-srg091x-u-boot.dtsi b/arch/arm/dts/imx91-quectel-srg091x-u-boot.dtsi
+index 6eea4eee..b1d7ac25 100755
+--- a/arch/arm/dts/imx91-quectel-srg091x-u-boot.dtsi
++++ b/arch/arm/dts/imx91-quectel-srg091x-u-boot.dtsi
+@@ -141,11 +141,11 @@
+ 	bootph-pre-ram;
+ };
+ 
+-&{/soc@0/bus@44000000/i2c@44350000/pmic@25} {
++&{/soc@0/bus@44000000/i2c@44350000/pmic@32} {
+ 	bootph-pre-ram;
+ };
+ 
+-&{/soc@0/bus@44000000/i2c@44350000/pmic@25/regulators} {
++&{/soc@0/bus@44000000/i2c@44350000/pmic@32/regulators} {
+ 	bootph-pre-ram;
+ };
+ 
+diff --git a/arch/arm/dts/imx91-quectel-srg091x.dts b/arch/arm/dts/imx91-quectel-srg091x.dts
+index 5ead77d8..b3704558 100755
+--- a/arch/arm/dts/imx91-quectel-srg091x.dts
++++ b/arch/arm/dts/imx91-quectel-srg091x.dts
+@@ -150,20 +150,19 @@
+ 	pinctrl-1 = <&pinctrl_lpi2c2>;
+ 	status = "okay";
+ 
+-	pmic@25 {
+-		compatible = "nxp,pca9451a";
+-		reg = <0x25>;
++	pmic1: pmic@32 {
++		compatible = "nxp,pf9453";
++		reg = <0x32>;
+ 		interrupt-parent = <&pcal6524>;
+ 		interrupts = <11 IRQ_TYPE_EDGE_FALLING>;
+ 
+ 		regulators {
+ 			buck1: BUCK1 {
+ 				regulator-name = "BUCK1";
+-				regulator-min-microvolt = <650000>;
+-				regulator-max-microvolt = <2237500>;
++				regulator-min-microvolt = <600000>;
++				regulator-max-microvolt = <3775000>;
+ 				regulator-boot-on;
+ 				regulator-always-on;
+-				regulator-ramp-delay = <3125>;
+ 			};
+ 
+ 			buck2: BUCK2 {
+@@ -175,50 +174,42 @@
+ 				regulator-ramp-delay = <3125>;
+ 			};
+ 
+-			buck4: BUCK4{
+-				regulator-name = "BUCK4";
++			buck3: BUCK3 {
++				regulator-name = "BUCK3";
+ 				regulator-min-microvolt = <600000>;
+-				regulator-max-microvolt = <3400000>;
++				regulator-max-microvolt = <3775000>;
+ 				regulator-boot-on;
+ 				regulator-always-on;
+ 			};
+ 
+-			buck5: BUCK5{
+-				regulator-name = "BUCK5";
+-				regulator-min-microvolt = <600000>;
+-				regulator-max-microvolt = <3400000>;
+-				regulator-boot-on;
+-				regulator-always-on;
+-			};
+-
+-			buck6: BUCK6 {
+-				regulator-name = "BUCK6";
++			buck4: BUCK4{
++				regulator-name = "BUCK4";
+ 				regulator-min-microvolt = <600000>;
+-				regulator-max-microvolt = <3400000>;
++				regulator-max-microvolt = <3775000>;
+ 				regulator-boot-on;
+ 				regulator-always-on;
+ 			};
+ 
+ 			ldo1: LDO1 {
+ 				regulator-name = "LDO1";
+-				regulator-min-microvolt = <1600000>;
++				regulator-min-microvolt = <800000>;
+ 				regulator-max-microvolt = <3300000>;
+ 				regulator-boot-on;
+ 				regulator-always-on;
+ 			};
+ 
+-			ldo4: LDO4 {
+-				regulator-name = "LDO4";
+-				regulator-min-microvolt = <800000>;
+-				regulator-max-microvolt = <3300000>;
++			ldo2: LDO2 {
++				regulator-name = "LDO2";
++				regulator-min-microvolt = <500000>;
++				regulator-max-microvolt = <1950000>;
+ 				regulator-boot-on;
+ 				regulator-always-on;
+ 			};
+ 
+-			ldo5: LDO5 {
+-				regulator-name = "LDO5";
+-				regulator-min-microvolt = <1800000>;
+-				regulator-max-microvolt = <3300000>;
++			ldo_snvs: LDO_SNVS {
++				regulator-name = "LDO_SNVS";
++				regulator-min-microvolt = <1200000>;
++				regulator-max-microvolt = <3400000>;
+ 				regulator-boot-on;
+ 				regulator-always-on;
+ 			};
+diff --git a/board/freescale/imx91_quectel_srg091x/spl.c b/board/freescale/imx91_quectel_srg091x/spl.c
+index 25b2fefa..7988e056 100755
+--- a/board/freescale/imx91_quectel_srg091x/spl.c
++++ b/board/freescale/imx91_quectel_srg091x/spl.c
+@@ -32,7 +32,7 @@
+ #include <asm/arch/ccm_regs.h>
+ #include <asm/arch/ddr.h>
+ #include <power/pmic.h>
+-#include <power/pca9450.h>
++#include <power/pf9453.h>
+ #include <asm/arch/trdc.h>
+ 
+ DECLARE_GLOBAL_DATA_PTR;
+@@ -136,6 +136,56 @@ int power_init_board(void)
+ }
+ #endif
+ 
++
++#if CONFIG_IS_ENABLED(DM_PMIC_PF9453)
++int power_init_board(void)
++{
++	struct udevice *dev;
++	int ret;
++	unsigned int buck_val;
++
++	ret = pmic_get("pmic@32", &dev);
++	if (ret == -ENODEV) {
++		puts("No pf9453@32\n");
++		return 0;
++	}
++	if (ret != 0)
++		return ret;
++
++	/* enable DVS control through PMIC_STBY_REQ */
++	pmic_reg_write(dev, PF9453_BUCK2CTRL, 0x59);
++
++	if (is_voltage_mode(VOLT_LOW_DRIVE)) {
++		buck_val = 0x10; /* 0.8v for Low drive mode */
++		printf("PMIC: Low Drive Voltage Mode\n");
++	} else if (is_voltage_mode(VOLT_NOMINAL_DRIVE)) {
++		buck_val = 0x14; /* 0.85v for Nominal drive mode */
++		printf("PMIC: Nominal Voltage Mode\n");
++	} else {
++		buck_val = 0x18; /* 0.9v for Over drive mode */
++		printf("PMIC: Over Drive Voltage Mode\n");
++	}
++
++	pmic_reg_write(dev, PF9453_BUCK2OUT, buck_val);
++
++	/* set standby voltage to 0.65v */
++	pmic_reg_write(dev, PF9453_BUCK2OUT_STBY, 0x4);
++
++	/* 1.1v for LPDDR4 */
++	pmic_reg_write(dev, PF9453_BUCK1OUT, 0x14);
++
++	ret = pmic_reg_read(dev, PF9453_CONFIG1);
++	if (ret < 0)
++		return ret;
++	/*The timer default is 8sec and too long, so change to 100ms.*/
++	pmic_reg_write(dev, PF9453_CONFIG1, ~PF9453_RESETKEY_TIMER_MASK & ret);
++
++	/* set WDOG_B_CFG to cold reset */
++	pmic_reg_write(dev, PF9453_RESET_CTRL, 0xA0);
++	return 0;
++}
++#endif
++
+ void board_init_f(ulong dummy)
+ {
+ 	int ret;
+diff --git a/configs/imx91_quectel_srg091x_defconfig b/configs/imx91_quectel_srg091x_defconfig
+index 528f56be..c749be46 100755
+--- a/configs/imx91_quectel_srg091x_defconfig
++++ b/configs/imx91_quectel_srg091x_defconfig
+@@ -137,10 +137,10 @@ CONFIG_PINCTRL_IMX93=y
+ CONFIG_POWER_DOMAIN=y
+ CONFIG_IMX93_BLK_CTRL=y
+ CONFIG_DM_PMIC=y
+-CONFIG_DM_PMIC_PCA9450=y
+-CONFIG_SPL_DM_PMIC_PCA9450=y
++CONFIG_DM_PMIC_PF9453=y
++CONFIG_SPL_DM_PMIC_PF9453=y
+ CONFIG_DM_REGULATOR=y
+-CONFIG_DM_REGULATOR_PCA9450=y
++CONFIG_DM_REGULATOR_PF9453=y
+ CONFIG_DM_REGULATOR_FIXED=y
+ CONFIG_DM_REGULATOR_GPIO=y
+ CONFIG_DM_RTC=y
+-- 
+2.17.1
+

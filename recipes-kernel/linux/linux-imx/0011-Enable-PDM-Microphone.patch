@@ -1,0 +1,92 @@
+From 42cf7f1b783b624e3e12eee2bac5b73193a406b5 Mon Sep 17 00:00:00 2001
+From: "elijah.zhou" <elijah.zhou@quectel.com>
+Date: Wed, 8 Apr 2026 17:07:15 +0800
+Subject: [PATCH] Enable PDM Microphone
+
+---
+ arch/arm64/boot/dts/freescale/Makefile        |  3 +-
+ .../imx91-quectel-srg091xw-pdm-mic.dts        | 57 +++++++++++++++++++
+ 2 files changed, 59 insertions(+), 1 deletion(-)
+ create mode 100755 arch/arm64/boot/dts/freescale/imx91-quectel-srg091xw-pdm-mic.dts
+
+diff --git a/arch/arm64/boot/dts/freescale/Makefile b/arch/arm64/boot/dts/freescale/Makefile
+index a07af656a6af..1de79c0c684c 100755
+--- a/arch/arm64/boot/dts/freescale/Makefile
++++ b/arch/arm64/boot/dts/freescale/Makefile
+@@ -400,7 +400,8 @@ dtb-$(CONFIG_ARCH_MXC) += imx91-11x11-evk.dtb \
+ 
+ dtb-$(CONFIG_ARCH_MXC) += imx91-quectel-srg091x.dtb \
+ 			  imx91-quectel-srg091xw.dtb \
+-			  imx91-quectel-rgb-panel.dtb
++			  imx91-quectel-rgb-panel.dtb \
++			  imx91-quectel-srg091xw-pdm-mic.dtb 
+ 
+ imx93-11x11-evk-pmic-pf0900-dtbs := imx93-11x11-evk.dtb imx93-11x11-evk-pmic-pf0900.dtbo
+ imx93-11x11-evk-pmic-pf0900-root-dtbs := imx93-11x11-evk-root.dtb imx93-11x11-evk-pmic-pf0900.dtbo
+diff --git a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091xw-pdm-mic.dts b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091xw-pdm-mic.dts
+new file mode 100755
+index 000000000000..2baff7ce92ef
+--- /dev/null
++++ b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091xw-pdm-mic.dts
+@@ -0,0 +1,57 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++/*
++ * Copyright 2026 Quectel
++ */
++
++/dts-v1/;
++
++#include "imx91-quectel-srg091xw.dts"
++
++/ {
++	sound-micfil {
++		compatible = "fsl,imx-audio-card";
++		model = "micfil-audio";
++		status = "okay";
++		pri-dai-link {
++			link-name = "micfil hifi";
++			format = "i2s";
++			cpu {
++				sound-dai = <&micfil>;
++			};
++		};
++	};
++};
++
++&iomuxc {
++	pinctrl_pdm: pdmgrp {
++		fsl,pins = <
++			MX91_PAD_PDM_CLK__PDM_CLK                       0x31e
++			MX91_PAD_PDM_BIT_STREAM0__PDM_BIT_STREAM0       0x31e
++			MX91_PAD_PDM_BIT_STREAM1__PDM_BIT_STREAM1       0x31e
++		>;
++	};
++
++	pinctrl_pdm_sleep: pdmgrpsleep {
++		fsl,pins = <
++			MX91_PAD_PDM_CLK__GPIO1_IO8                     0x31e
++				MX91_PAD_PDM_BIT_STREAM0__GPIO1_IO9             0x31e
++				MX91_PAD_PDM_BIT_STREAM1__GPIO1_IO10            0x31e
++			>;
++	};	
++
++};
++
++&flexcan1 {
++	status = "disabled";
++};
++
++&micfil {
++	#sound-dai-cells = <0>;
++	pinctrl-names = "default", "sleep";
++	pinctrl-0 = <&pinctrl_pdm>;
++	pinctrl-1 = <&pinctrl_pdm_sleep>;
++	assigned-clocks = <&clk IMX91_CLK_PDM>;
++	assigned-clock-parents = <&clk IMX91_CLK_AUDIO_PLL>;
++	assigned-clock-rates = <49152000>;
++	status = "okay";
++};
+\ No newline at end of file
+-- 
+2.17.1
+

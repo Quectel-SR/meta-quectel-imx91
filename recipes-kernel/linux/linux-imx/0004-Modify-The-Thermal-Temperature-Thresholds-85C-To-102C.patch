@@ -1,0 +1,29 @@
+From fdc3b65f7b1762677d554ed8af10e214e0e81d50 Mon Sep 17 00:00:00 2001
+From: "lyman.zhu" <lyman.zhu@quectel.com>
+Date: Mon, 26 Jan 2026 20:39:25 +0800
+Subject: [PATCH] [Lyman][Thermal]: Modify the thermal temperature thresholds:
+ cpu-alert: 85C, cpu-crit: 102C
+
+---
+ .../boot/dts/freescale/imx91-quectel-srg091x-common.dts   | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
+index 8e965e188811..84b7d7b296f2 100755
+--- a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
++++ b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
+@@ -945,3 +945,11 @@ MX91_PAD_GPIO_IO03__GPIO2_IO3		0x31e
+ 		>;
+ 	};
+ };
++
++&cpu_alert0 {
++    temperature = <85000>;
++};
++
++&cpu_crit0 {
++    temperature = <102000>;
++};
+-- 
+2.25.1
+

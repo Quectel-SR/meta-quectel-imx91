@@ -1,0 +1,24 @@
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.conf text eol=lf
+*.inc text eol=lf
+*.bb text eol=lf
+*.bbappend text eol=lf
+*.patch text eol=lf
+*.md text eol=lf
+
+*.bin binary
+*.se binary
+*.der binary
+*.exe binary
+*.pdf binary
+*.o binary
+*.a binary
+*.so binary
+*.zip binary
+*.tgz binary
+*.gz binary
+*.xz binary
+*.png binary
+*.jpg binary

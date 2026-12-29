@@ -1,0 +1,122 @@
+From e35cc5bf6a8a840680450716a2334fff2c645d0a Mon Sep 17 00:00:00 2001
+From: "lyman.zhu" <lyman.zhu@quectel.com>
+Date: Mon, 26 Jan 2026 20:45:50 +0800
+Subject: [PATCH] [Lyman][Thermal]: Modify the thermal temperature thresholds,
+ cpu-alert:85C, cpu-crit:102C
+
+---
+ arch/arm/dts/imx91-quectel-srg091x.dts  |  8 +++++++
+ arch/arm/dts/imx91-quectel-srg091xw.dts |  8 +++++++
+ arch/arm/mach-imx/imx9/native/soc.c     |  4 ++--
+ drivers/thermal/imx91_tmu.c             | 28 +++++++++++++++++++++++--
+ 4 files changed, 44 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm/dts/imx91-quectel-srg091x.dts b/arch/arm/dts/imx91-quectel-srg091x.dts
+index b3704558fae..9c025dff217 100755
+--- a/arch/arm/dts/imx91-quectel-srg091x.dts
++++ b/arch/arm/dts/imx91-quectel-srg091x.dts
+@@ -407,6 +407,14 @@
+ 	status = "okay";
+ };
+ 
++&cpu_alert0 {
++	temperature = <85000>;
++};
++
++&cpu_crit0 {
++	temperature = <102000>;
++};
++
+ &iomuxc {
+ 	pinctrl_eqos: eqosgrp {
+ 		fsl,pins = <
+diff --git a/arch/arm/dts/imx91-quectel-srg091xw.dts b/arch/arm/dts/imx91-quectel-srg091xw.dts
+index b3704558fae..9c025dff217 100755
+--- a/arch/arm/dts/imx91-quectel-srg091xw.dts
++++ b/arch/arm/dts/imx91-quectel-srg091xw.dts
+@@ -407,6 +407,14 @@
+ 	status = "okay";
+ };
+ 
++&cpu_alert0 {
++	temperature = <85000>;
++};
++
++&cpu_crit0 {
++	temperature = <102000>;
++};
++
+ &iomuxc {
+ 	pinctrl_eqos: eqosgrp {
+ 		fsl,pins = <
+diff --git a/arch/arm/mach-imx/imx9/native/soc.c b/arch/arm/mach-imx/imx9/native/soc.c
+index a50be0651c2..5ffc13a36d5 100644
+--- a/arch/arm/mach-imx/imx9/native/soc.c
++++ b/arch/arm/mach-imx/imx9/native/soc.c
+@@ -880,8 +880,8 @@ int board_fix_fdt(void *fdt)
+ 
+ int ft_system_setup(void *blob, struct bd_info *bd)
+ {
+-	if (fixup_thermal_trips(blob, "cpu-thermal"))
+-		printf("Failed to update cpu-thermal trip(s)");
++//	if (fixup_thermal_trips(blob, "cpu-thermal"))
++//		printf("Failed to update cpu-thermal trip(s)");
+ 
+ 	if (is_imx9351() || is_imx9331() || is_imx9321() || is_imx9311() || is_imx9301())
+ 		disable_cpu_nodes(blob, 1);
+diff --git a/drivers/thermal/imx91_tmu.c b/drivers/thermal/imx91_tmu.c
+index 65f45830cf7..83002563979 100644
+--- a/drivers/thermal/imx91_tmu.c
++++ b/drivers/thermal/imx91_tmu.c
+@@ -79,7 +79,7 @@ struct imx91_tmu {
+ 	int passive;
+ };
+ 
+-int imx91_tmu_get_temp(struct udevice *dev, int *temp)
++static int read_temperature(struct udevice *dev, int *temp)
+ {
+ 	struct imx91_tmu *tmu = dev_get_priv(dev);
+ 	u32 val;
+@@ -98,6 +98,30 @@ int imx91_tmu_get_temp(struct udevice *dev, int *temp)
+ 	return 0;
+ }
+ 
++int imx91_tmu_get_temp(struct udevice *dev, int *temp)
++{
++	struct imx91_tmu *tmu = dev_get_priv(dev);
++	int cpu_tmp = 0;
++	int ret;
++
++	ret = read_temperature(dev, &cpu_tmp);
++	if (ret)
++		return ret;
++
++	while (cpu_tmp >= tmu->critical) {
++		dev_crit(dev, "CPU Temperature (%dC) is beyond alert (%dC), close to critical (%dC) waiting...\n",
++			 cpu_tmp, tmu->passive, tmu->critical);
++		mdelay(tmu->polling_delay);
++		ret = read_temperature(dev, &cpu_tmp);
++		if (ret)
++			return ret;
++	}
++
++	*temp = cpu_tmp;
++
++	return 0;
++}
++
+ static const struct dm_thermal_ops imx91_tmu_ops = {
+ 	.get_temp	= imx91_tmu_get_temp,
+ };
+@@ -273,7 +297,7 @@ static int imx91_tmu_of_to_plat(struct udevice *dev)
+ 	}
+ #endif
+ 
+-	dev_dbg(dev, "polling_delay %d, critical %d, alert %d\n",
++	dev_crit(dev, "polling_delay %d, critical %d, alert %d\n",
+ 		tmu->polling_delay, tmu->critical, tmu->passive);
+ 	return 0;
+ }
+-- 
+2.25.1
+

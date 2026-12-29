@@ -1,0 +1,237 @@
+From 41930224d63d4b276dd989caa31b832ed3aa53e0 Mon Sep 17 00:00:00 2001
+From: "elijah.zhou" <elijah.zhou@quectel.com>
+Date: Wed, 18 Mar 2026 20:05:49 +0800
+Subject: [PATCH] Add support for multiple DDR models
+
+---
+ arch/arm/dts/imx91-quectel-srg091x.dts        |   5 +
+ arch/arm/dts/imx91-quectel-srg091xw.dts       |   5 +
+ board/freescale/imx91_quectel_srg091x/Kconfig |   2 +
+ .../freescale/imx91_quectel_srg091x/Makefile  |   2 +-
+ ...00mts.c => lpddr4_nanya_1GB_necc_timing.c} |   2 +-
+ board/freescale/imx91_quectel_srg091x/spl.c   | 103 ++++++++++++++++++
+ configs/imx91_quectel_srg091x_defconfig       |   1 +
+ configs/imx91_quectel_srg091xw_defconfig      |   1 +
+ 8 files changed, 119 insertions(+), 2 deletions(-)
+ rename board/freescale/imx91_quectel_srg091x/{lpddr4_timing_2400mts.c => lpddr4_nanya_1GB_necc_timing.c} (99%)
+
+diff --git a/arch/arm/dts/imx91-quectel-srg091x.dts b/arch/arm/dts/imx91-quectel-srg091x.dts
+index 9c025dff217..bf0ffb19eea 100755
+--- a/arch/arm/dts/imx91-quectel-srg091x.dts
++++ b/arch/arm/dts/imx91-quectel-srg091x.dts
+@@ -235,6 +235,11 @@
+ 		gpio-controller;
+ 		#gpio-cells = <2>;
+ 	};
++
++	eeprom: eeprom@57 {
++		compatible = "atmel,24c256";
++		reg = <0x57>;
++	};
+ };
+ 
+ &lpi2c3 {
+diff --git a/arch/arm/dts/imx91-quectel-srg091xw.dts b/arch/arm/dts/imx91-quectel-srg091xw.dts
+index 9c025dff217..bf0ffb19eea 100755
+--- a/arch/arm/dts/imx91-quectel-srg091xw.dts
++++ b/arch/arm/dts/imx91-quectel-srg091xw.dts
+@@ -235,6 +235,11 @@
+ 		gpio-controller;
+ 		#gpio-cells = <2>;
+ 	};
++
++	eeprom: eeprom@57 {
++		compatible = "atmel,24c256";
++		reg = <0x57>;
++	};
+ };
+ 
+ &lpi2c3 {
+diff --git a/board/freescale/imx91_quectel_srg091x/Kconfig b/board/freescale/imx91_quectel_srg091x/Kconfig
+index 7c07f55278a..751e2561a4e 100755
+--- a/board/freescale/imx91_quectel_srg091x/Kconfig
++++ b/board/freescale/imx91_quectel_srg091x/Kconfig
+@@ -16,4 +16,6 @@ config IMX91_QUECTEL_SRG091X_LPDDR4
+ 	help
+ 	  Select the LPDDR4 timing and 1.1V VDDQ
+ 
++config USING_EEPROM_TO_SUPPROT_MULTIPLE_DDR
++	bool "Using EEPROM to support multiple DDR"
+ endif
+diff --git a/board/freescale/imx91_quectel_srg091x/Makefile b/board/freescale/imx91_quectel_srg091x/Makefile
+index 780d2f21fa9..47211f02424 100755
+--- a/board/freescale/imx91_quectel_srg091x/Makefile
++++ b/board/freescale/imx91_quectel_srg091x/Makefile
+@@ -11,6 +11,6 @@ obj-y += spl.o
+ ifdef CONFIG_IMX9_DRAM_INLINE_ECC
+ obj-$(CONFIG_IMX91_QUECTEL_SRG091X_LPDDR4) += lpddr4_timing_2400mts_ecc.o lpddr4_timing_1600mts_ecc.o
+ else
+-obj-$(CONFIG_IMX91_QUECTEL_SRG091X_LPDDR4) += lpddr4_timing_2400mts.o lpddr4_timing_1600mts.o
++obj-y += lpddr4_nanya_1GB_necc_timing.o  lpddr4_timing_1600mts.o
+ endif
+ endif
+diff --git a/board/freescale/imx91_quectel_srg091x/lpddr4_timing_2400mts.c b/board/freescale/imx91_quectel_srg091x/lpddr4_nanya_1GB_necc_timing.c
+similarity index 99%
+rename from board/freescale/imx91_quectel_srg091x/lpddr4_timing_2400mts.c
+rename to board/freescale/imx91_quectel_srg091x/lpddr4_nanya_1GB_necc_timing.c
+index 8fc1a373666..957c9ff6268 100755
+--- a/board/freescale/imx91_quectel_srg091x/lpddr4_timing_2400mts.c
++++ b/board/freescale/imx91_quectel_srg091x/lpddr4_nanya_1GB_necc_timing.c
+@@ -1982,7 +1982,7 @@ static struct dram_fsp_msg ddr_dram_fsp_msg[] = {
+ };
+ 
+ /* ddr timing config params */
+-struct dram_timing_info dram_timing = {
++struct dram_timing_info lpddr4_nanya_1GB_necc_timing = {
+     .ddrc_cfg = ddr_ddrc_cfg,
+     .ddrc_cfg_num = ARRAY_SIZE(ddr_ddrc_cfg),
+     .ddrphy_cfg = ddr_ddrphy_cfg,
+diff --git a/board/freescale/imx91_quectel_srg091x/spl.c b/board/freescale/imx91_quectel_srg091x/spl.c
+index 7988e056aa5..13ed43e63c7 100755
+--- a/board/freescale/imx91_quectel_srg091x/spl.c
++++ b/board/freescale/imx91_quectel_srg091x/spl.c
+@@ -37,6 +37,84 @@
+ 
+ DECLARE_GLOBAL_DATA_PTR;
+ 
++#ifdef CONFIG_USING_EEPROM_TO_SUPPROT_MULTIPLE_DDR
++#define DDR_EEPROM_I2C_BUS     1       /* I2C bus index in SPL */
++#define DDR_EEPROM_I2C_ADDR    0x57    /* 7-bit addr, typical 0x50 */
++#define DDR_EEPROM_OFFSET      0x00    /* byte offset to read */
++
++#define DDR_INDEX_BYTE_OFFSET  DDR_EEPROM_OFFSET
++#define DDR_INDEX_LSBIT        0
++#define DDR_INDEX_WIDTH        4
++
++#if (DDR_INDEX_LSBIT + DDR_INDEX_WIDTH) > 8
++#error "Bad DDR index field (cross byte). Keep it within one byte."
++#endif
++
++static int eeprom_read_u8_on_bus(int bus, uint8_t chip, uint8_t off, uint8_t *val)
++{
++	struct udevice *dev;
++	int ret;
++	ret = i2c_get_chip_for_busnum(bus, chip, 2, &dev);
++	if (ret) {
++		printf("SPL: I2C get chip failed: bus=%d addr=0x%02x (ret=%d)\n", bus, chip, ret);
++		return ret;
++	}
++	ret = i2c_set_chip_offset_len(dev, 2);
++	if (ret)
++		printf("SPL: EEPROM set offset failed off=0x%02x (ret=%d)\n", off, ret);
++
++	ret = dm_i2c_read(dev, off, val, 1);
++	if (ret)
++		printf("SPL: EEPROM read failed: off=0x%02x (ret=%d)\n", off, ret);
++
++	return ret;
++}
++
++static int ddr_index_from_eeprom(uint8_t *pindex)
++{
++	uint8_t byte;
++	int ret = eeprom_read_u8_on_bus(DDR_EEPROM_I2C_BUS,
++									DDR_EEPROM_I2C_ADDR,
++									DDR_INDEX_BYTE_OFFSET, &byte);
++
++	if (ret)
++		return ret;
++
++	uint8_t mask = (uint8_t)((1U << DDR_INDEX_WIDTH) - 1U);
++	uint8_t idx  = (uint8_t)((byte >> DDR_INDEX_LSBIT) & mask);
++
++	printf("SPL: EEPROM[0x%x]=0x%x\n", DDR_INDEX_BYTE_OFFSET, byte);
++
++	*pindex = idx;
++	return 0;
++}
++
++
++extern struct dram_timing_info lpddr4_nanya_1GB_necc_timing;
++static struct dram_timing_info *ddr_timing_map[16] = {
++
++    /* 0 */ &lpddr4_nanya_1GB_necc_timing,
++    /* 1 */ NULL,
++    /* 2 */ NULL,
++    /* 3 */ NULL,
++
++    /* 4 */ NULL,
++    /* 5 */ NULL,
++
++    /* 6 */ NULL,
++    /* 7 */ NULL,
++    /* 8 */ NULL,
++
++    /* 9 */ NULL,
++    /* 10 */ NULL,
++    /* 11 */ NULL,
++    /* 12 */ NULL,
++    /* 13 */ NULL,
++    /* 14 */ NULL,
++    /* 15 */ NULL,
++};
++#endif
++
+ int spl_board_boot_device(enum boot_device boot_dev_spl)
+ {
+ #ifdef CONFIG_SPL_BOOTROM_SUPPORT
+@@ -66,6 +144,30 @@ void spl_board_init(void)
+ 	puts("Normal Boot\n");
+ }
+ 
++#ifdef CONFIG_USING_EEPROM_TO_SUPPROT_MULTIPLE_DDR
++void spl_dram_init(void)
++{
++	uint8_t idx = 0;
++	int ret = ddr_index_from_eeprom(&idx);
++    struct dram_timing_info *tim = NULL;
++	
++	if (ret == 0 && idx < 16)
++		tim = ddr_timing_map[idx];
++
++	if (!tim) {
++		printf("SPL: use default timing\n");
++		idx = 0;
++		tim = ddr_timing_map[0];
++	}
++
++	printf("DDR: idx[%u] %uMTS\n", idx, tim->fsp_msg[0].drate);
++    ret = ddr_init(tim);
++    if (ret) {
++        printf("SPL: ddr_init(index=%u) failed ret=%d\n", idx, ret);
++    }
++}
++
++#else
+ extern struct dram_timing_info dram_timing_1600mts;
+ void spl_dram_init(void)
+ {
+@@ -76,6 +178,7 @@ void spl_dram_init(void)
+ 	printf("DDR: %uMTS\n", ptiming->fsp_msg[0].drate);
+ 	ddr_init(ptiming);
+ }
++#endif
+ 
+ #if CONFIG_IS_ENABLED(DM_PMIC_PCA9450)
+ int power_init_board(void)
+diff --git a/configs/imx91_quectel_srg091x_defconfig b/configs/imx91_quectel_srg091x_defconfig
+index c749be46877..2393c6e897f 100755
+--- a/configs/imx91_quectel_srg091x_defconfig
++++ b/configs/imx91_quectel_srg091x_defconfig
+@@ -197,3 +197,4 @@ CONFIG_EFI_CAPSULE_FIRMWARE_RAW=y
+ CONFIG_EFI_CAPSULE_AUTHENTICATE=y
+ CONFIG_EFI_CAPSULE_ESL_FILE="CRT.esl"
+ CONFIG_SAVED_DRAM_TIMING_BASE=0x2049C000
++CONFIG_USING_EEPROM_TO_SUPPROT_MULTIPLE_DDR=y
+diff --git a/configs/imx91_quectel_srg091xw_defconfig b/configs/imx91_quectel_srg091xw_defconfig
+index 752c04eace7..27d0ad77b78 100755
+--- a/configs/imx91_quectel_srg091xw_defconfig
++++ b/configs/imx91_quectel_srg091xw_defconfig
+@@ -197,3 +197,4 @@ CONFIG_EFI_CAPSULE_FIRMWARE_RAW=y
+ CONFIG_EFI_CAPSULE_AUTHENTICATE=y
+ CONFIG_EFI_CAPSULE_ESL_FILE="CRT.esl"
+ CONFIG_SAVED_DRAM_TIMING_BASE=0x2049C000
++CONFIG_USING_EEPROM_TO_SUPPROT_MULTIPLE_DDR=y
+-- 
+2.17.1
+

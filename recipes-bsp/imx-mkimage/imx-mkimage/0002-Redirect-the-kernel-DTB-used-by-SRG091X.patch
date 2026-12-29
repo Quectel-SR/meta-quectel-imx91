@@ -1,0 +1,25 @@
+From c80ce2da473396f76acb4640e1091dfc9cdabcd5 Mon Sep 17 00:00:00 2001
+From: "nano.wang" <nano.wang@quectel.com>
+Date: Wed, 1 Apr 2026 18:59:28 +0800
+Subject: [PATCH] Redirect the kernel DTB used by SRG091X
+
+---
+ iMX91/soc.mak | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/iMX91/soc.mak b/iMX91/soc.mak
+index fca7fdc..32d1296 100644
+--- a/iMX91/soc.mak
++++ b/iMX91/soc.mak
+@@ -27,7 +27,7 @@ ATF_LOAD_ADDR ?= 0x204C0000
+ UBOOT_LOAD_ADDR ?= 0x80200000
+ LPDDR_FW_VERSION ?= _v202201
+ SPL_A55_IMG ?= u-boot-spl-ddr.bin
+-KERNEL_DTB ?= imx91-11x11-evk.dtb   # Used by kernel authentication
++KERNEL_DTB ?= imx91-quectel-srg091x.dtb   # Used by kernel authentication
+ KERNEL_DTB_ADDR ?= 0x83000000
+ KERNEL_ADDR ?= 0x80400000
+ 
+-- 
+2.43.0
+

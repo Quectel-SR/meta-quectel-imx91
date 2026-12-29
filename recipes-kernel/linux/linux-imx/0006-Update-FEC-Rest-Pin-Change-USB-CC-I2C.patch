@@ -1,0 +1,77 @@
+From d2b4451ad8928129ca9989c6b22e809300e56072 Mon Sep 17 00:00:00 2001
+From: "lyman.zhu" <lyman.zhu@quectel.com>
+Date: Fri, 27 Feb 2026 16:37:17 +0800
+Subject: [PATCH] [Lyman][FIX] : Hardware Support for V1.2 Revision: 1.Updated
+ Ethernet FEC reset pin to PCAL6524 Pin 10;2.USB CC chip is routed and
+ connected to I2C3
+
+---
+ .../imx91-quectel-srg091x-common.dts          | 38 +++++++++----------
+ 1 file changed, 19 insertions(+), 19 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
+index 84b7d7b296f2..7fe1bd8ef5af 100755
+--- a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
++++ b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
+@@ -275,7 +275,7 @@ &fec {
+ 	phy-mode = "rgmii-id";
+ 	phy-handle = <&ethphy2>;
+ 	fsl,magic-packet;
+-	phy-reset-gpios = <&pcal6524 12 GPIO_ACTIVE_HIGH>;
++	phy-reset-gpios = <&pcal6524 9 GPIO_ACTIVE_HIGH>;
+ 	phy-reset-duration = <10>;
+ 	phy-reset-post-delay = <80>;
+ 	phy-reset-active-high;
+@@ -340,24 +340,6 @@ lsm6dsm@6a {
+ 		compatible = "st,lsm6dso";
+ 		reg = <0x6a>;
+ 	};
+-
+-	ptn5150: ptn5150@1d {
+-		compatible = "nxp,ptn5150";
+-		reg = <0x1d>;
+-		interrupt-parent = <&gpio3>;
+-		interrupts = <27 IRQ_TYPE_LEVEL_LOW>;
+-		pinctrl-names = "default";
+-		pinctrl-0 = <&pinctrl_ptn5150>;
+-
+-		vbus-gpios = <&gpio2 3 GPIO_ACTIVE_HIGH>;
+-		int-gpios = <&gpio3 27 GPIO_ACTIVE_LOW>;
+-
+-		port {
+-			typec1_dr_sw: endpoint {
+-				remote-endpoint = <&usb1_drd_sw>;
+-			};
+-		};
+-	};
+ };
+ 
+ &lpi2c2 {
+@@ -486,6 +468,24 @@ pcf2131: rtc@53 {
+ 			interrupts = <1 IRQ_TYPE_EDGE_FALLING>;
+ 			status = "okay";
+ 	};
++
++	ptn5150: ptn5150@1d {
++		compatible = "nxp,ptn5150";
++		reg = <0x1d>;
++		interrupt-parent = <&gpio3>;
++		interrupts = <27 IRQ_TYPE_LEVEL_LOW>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&pinctrl_ptn5150>;
++
++		vbus-gpios = <&gpio2 3 GPIO_ACTIVE_HIGH>;
++		int-gpios = <&gpio3 27 GPIO_ACTIVE_LOW>;
++
++		port {
++			typec1_dr_sw: endpoint {
++				remote-endpoint = <&usb1_drd_sw>;
++			};
++		};
++	};
+ };
+ 
+ &lpuart1 { /* console */
+-- 
+2.25.1
+

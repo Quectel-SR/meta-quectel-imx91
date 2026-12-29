@@ -1,0 +1,50 @@
+From 0abe062da0a6a9f4ca457463c570ed74f7caeb78 Mon Sep 17 00:00:00 2001
+From: "whitney.wang" <whitney.wang@quectel.com>
+Date: Wed, 15 Jul 2026 16:51:10 +0800
+Subject: [PATCH] add ble signalling test dts
+
+---
+ arch/arm64/boot/dts/freescale/Makefile            |  3 ++-
+ .../imx91-quectel-srg091xw-ble-signal.dts         | 15 +++++++++++++++
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+ create mode 100755 arch/arm64/boot/dts/freescale/imx91-quectel-srg091xw-ble-signal.dts
+
+diff --git a/arch/arm64/boot/dts/freescale/Makefile b/arch/arm64/boot/dts/freescale/Makefile
+index 1de79c0c684c..896ba09d7659 100755
+--- a/arch/arm64/boot/dts/freescale/Makefile
++++ b/arch/arm64/boot/dts/freescale/Makefile
+@@ -401,7 +401,8 @@ dtb-$(CONFIG_ARCH_MXC) += imx91-11x11-evk.dtb \
+ dtb-$(CONFIG_ARCH_MXC) += imx91-quectel-srg091x.dtb \
+ 			  imx91-quectel-srg091xw.dtb \
+ 			  imx91-quectel-rgb-panel.dtb \
+-			  imx91-quectel-srg091xw-pdm-mic.dtb 
++			  imx91-quectel-srg091xw-pdm-mic.dtb \
++			  imx91-quectel-srg091xw-ble-signal.dtb \
+ 
+ imx93-11x11-evk-pmic-pf0900-dtbs := imx93-11x11-evk.dtb imx93-11x11-evk-pmic-pf0900.dtbo
+ imx93-11x11-evk-pmic-pf0900-root-dtbs := imx93-11x11-evk-root.dtb imx93-11x11-evk-pmic-pf0900.dtbo
+diff --git a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091xw-ble-signal.dts b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091xw-ble-signal.dts
+new file mode 100755
+index 000000000000..2bfc2cdc6410
+--- /dev/null
++++ b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091xw-ble-signal.dts
+@@ -0,0 +1,15 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++/*
++ * Copyright 2026 Quectel
++ */
++
++/dts-v1/;
++
++#include "imx91-quectel-srg091xw.dts"
++
++&lpuart5 {
++
++	pinctrl-assert-gpios = <&gpio2 23 GPIO_ACTIVE_HIGH>;
++	pinctrl-0 = <&pinctrl_uart5>, <&pinctrl_bt_enable>;
++	/delete-node/ bluetooth;
++};
+\ No newline at end of file
+-- 
+2.25.1
+

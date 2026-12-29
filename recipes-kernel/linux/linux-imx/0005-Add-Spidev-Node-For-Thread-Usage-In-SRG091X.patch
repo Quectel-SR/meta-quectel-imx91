@@ -1,0 +1,45 @@
+From ba66a805c53765e1e8d0431d5fe6044a405e7bac Mon Sep 17 00:00:00 2001
+From: "lyman.zhu" <lyman.zhu@quectel.com>
+Date: Fri, 27 Feb 2026 10:00:24 +0800
+Subject: [PATCH] [Lyman][SPI]: Add spidev node for thread usage in srg091x
+
+---
+ .../dts/freescale/imx91-quectel-srg091x.dts   | 25 +++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x.dts b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x.dts
+index 8ed519fae4cc..2ff1807c45ae 100755
+--- a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x.dts
++++ b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x.dts
+@@ -13,3 +13,28 @@ pmic@32 {
+ 		interrupts = <11 IRQ_TYPE_EDGE_FALLING>;
+ 	};
+ };
++
++&lpspi3{
++	fsl,spi-num-chipselects = <1>;
++	pinctrl-names = "default";
++	pinctrl-0 = <&pinctrl_lpspi3>;
++	cs-gpios = <&gpio2 8 GPIO_ACTIVE_LOW>;
++	status = "okay";
++
++	spidev0: spi@0 {
++		reg = <0>;
++		compatible = "lwn,bk4";
++		spi-max-frequency = <1000000>;
++	};
++};
++
++&iomuxc {
++	pinctrl_lpspi3: lpspi3grp {
++		fsl,pins = <
++			MX91_PAD_GPIO_IO08__GPIO2_IO8		0x3fe
++			MX91_PAD_GPIO_IO09__LPSPI3_SIN		0x3fe
++			MX91_PAD_GPIO_IO10__LPSPI3_SOUT		0x3fe
++			MX91_PAD_GPIO_IO11__LPSPI3_SCK		0x3fe
++		>;
++	};
++};
+-- 
+2.25.1
+

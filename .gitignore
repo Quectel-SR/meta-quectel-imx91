@@ -1,0 +1,17 @@
+build_*/
+build-*/
+/images/
+downloads/
+sstate-cache/
+.cst-staged/
+.cst-generated/
+scripts/assets/cst/keys/*
+!scripts/assets/cst/keys/*.sh
+!scripts/assets/cst/keys/*.bat
+!scripts/assets/cst/keys/convlb.exe
+scripts/assets/cst/crts/
+scripts/assets/cst/ca/*
+!scripts/assets/cst/ca/*.cnf
+Thumbs.db
+desktop.ini
+*~

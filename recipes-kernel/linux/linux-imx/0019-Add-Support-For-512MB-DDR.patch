@@ -1,0 +1,36 @@
+From f3bfaf5630e3bf3030046b9fdd755f356fafce91 Mon Sep 17 00:00:00 2001
+From: "lyman.zhu" <lyman.zhu@quectel.com>
+Date: Wed, 12 Aug 2026 16:23:55 +0800
+Subject: [PATCH] [Lyman][DDR]: Add support for 512MB DDR and reduce the
+ pre-allocated memory for CMA and ELE appropriately
+
+---
+ .../boot/dts/freescale/imx91-quectel-srg091x-common.dts   | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
+index e34413b3781e..ae62d4b674de 100755
+--- a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
++++ b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
+@@ -29,14 +29,14 @@ reserved-memory {
+ 		linux,cma {
+ 			compatible = "shared-dma-pool";
+ 			reusable;
+-			alloc-ranges = <0 0x80000000 0 0x40000000>;
+-			size = <0 0x10000000>;
++			alloc-ranges = <0 0x80000000 0 0x20000000>;
++			size = <0 0x02000000>;
+ 			linux,cma-default;
+ 		};
+ 
+-		ele_reserved: ele-reserved@a4120000 {
++		ele_reserved: ele-reserved@84120000 {
+ 			compatible = "shared-dma-pool";
+-			reg = <0 0xa4120000 0 0x100000>;
++			reg = <0 0x84120000 0 0x100000>;
+ 			no-map;
+ 		};
+ 	};
+-- 
+2.25.1
+

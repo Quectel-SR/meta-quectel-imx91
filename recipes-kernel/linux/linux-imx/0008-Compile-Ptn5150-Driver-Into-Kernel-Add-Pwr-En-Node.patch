@@ -1,0 +1,84 @@
+From 543a90c71355ccb58e31bf8b32c620e8ff520dcc Mon Sep 17 00:00:00 2001
+From: "lyman.zhu" <lyman.zhu@quectel.com>
+Date: Thu, 19 Mar 2026 19:48:05 +0800
+Subject: [PATCH] [Lyman][USB]: Compile the ptn5150 driver into the kernel and
+ add the pwren-gpios node for power enable
+
+---
+ .../freescale/imx91-quectel-srg091x-common.dts |  2 +-
+ arch/arm64/configs/imx_v8_defconfig            |  2 +-
+ drivers/extcon/extcon-ptn5150.c                | 18 ++++++++++++++++++
+ 3 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
+index 7fe1bd8ef5af..92a26266ccc5 100755
+--- a/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
++++ b/arch/arm64/boot/dts/freescale/imx91-quectel-srg091x-common.dts
+@@ -271,7 +271,6 @@ &fec {
+ 	pinctrl-names = "default", "sleep";
+ 	pinctrl-0 = <&pinctrl_fec>;
+ 	pinctrl-1 = <&pinctrl_fec_sleep>;
+-	pinctrl-assert-gpios = <&pcal6524 13 GPIO_ACTIVE_LOW>;
+ 	phy-mode = "rgmii-id";
+ 	phy-handle = <&ethphy2>;
+ 	fsl,magic-packet;
+@@ -479,6 +478,7 @@ ptn5150: ptn5150@1d {
+ 
+ 		vbus-gpios = <&gpio2 3 GPIO_ACTIVE_HIGH>;
+ 		int-gpios = <&gpio3 27 GPIO_ACTIVE_LOW>;
++		pwren-gpios = <&pcal6524 13 GPIO_ACTIVE_LOW>;
+ 
+ 		port {
+ 			typec1_dr_sw: endpoint {
+diff --git a/arch/arm64/configs/imx_v8_defconfig b/arch/arm64/configs/imx_v8_defconfig
+index 2f0090ba406f..e5ace50cdba7 100644
+--- a/arch/arm64/configs/imx_v8_defconfig
++++ b/arch/arm64/configs/imx_v8_defconfig
+@@ -1006,7 +1006,7 @@ CONFIG_SOC_TI=y
+ CONFIG_DEVFREQ_GOV_PERFORMANCE=y
+ CONFIG_DEVFREQ_GOV_POWERSAVE=y
+ CONFIG_DEVFREQ_GOV_USERSPACE=y
+-CONFIG_EXTCON_PTN5150=m
++CONFIG_EXTCON_PTN5150=y
+ CONFIG_EXTCON_USB_GPIO=y
+ CONFIG_EXTCON_USBC_CROS_EC=y
+ CONFIG_IIO=y
+diff --git a/drivers/extcon/extcon-ptn5150.c b/drivers/extcon/extcon-ptn5150.c
+index 3a95939c12cf..e336ee5a7550 100644
+--- a/drivers/extcon/extcon-ptn5150.c
++++ b/drivers/extcon/extcon-ptn5150.c
+@@ -50,6 +50,7 @@ struct ptn5150_info {
+ 	struct regmap *regmap;
+ 	struct gpio_desc *int_gpiod;
+ 	struct gpio_desc *vbus_gpiod;
++	struct gpio_desc *pwren_gpiod;
+ 	int irq;
+ 	struct work_struct irq_work;
+ 	struct mutex mutex;
+@@ -255,6 +256,23 @@ static int ptn5150_i2c_probe(struct i2c_client *i2c)
+ 
+ 	info->dev = &i2c->dev;
+ 	info->i2c = i2c;
++
++	info->pwren_gpiod = devm_gpiod_get_optional(dev, "pwren", GPIOD_OUT_LOW);
++	if(IS_ERR(info->pwren_gpiod))
++	{
++		ret = PTR_ERR(info->pwren_gpiod);
++		dev_err(dev, "Failed to get pwren GPIO: %d\n", ret);
++		return ret;
++	}
++
++	/* enable pwren gpio by default */
++	if(info->pwren_gpiod)
++	{
++		gpiod_set_value_cansleep(info->pwren_gpiod, 1);
++		/* Add a delay to wait for the power supply to become ready */
++		msleep(100);
++	}
++
+ 	info->vbus_gpiod = devm_gpiod_get(&i2c->dev, "vbus", GPIOD_OUT_LOW);
+ 	if (IS_ERR(info->vbus_gpiod)) {
+ 		ret = PTR_ERR(info->vbus_gpiod);
+-- 
+2.25.1
+
